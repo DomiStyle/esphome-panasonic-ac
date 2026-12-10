@@ -34,8 +34,8 @@ class PanasonicACCNT : public PanasonicAC {
   void loop() override;
 
  protected:
-  uint32_t state_refresh_interval_{1800000};
-  uint32_t last_state_publish_{0};
+  uint32_t state_refresh_interval_{0};
+  bool refresh_due_{false};
 
   ACState state_ = ACState::Initializing;  // Stores the internal state of the AC, used during initialization
 

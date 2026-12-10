@@ -89,6 +89,7 @@ class PanasonicAC : public Component, public uart::UARTDevice, public climate::C
   void read_data();
 
   void update_outside_temperature(int8_t temperature);
+  static bool temperature_changed(float previous, float current);
   void update_current_temperature(int8_t temperature);
   void update_target_temperature(uint8_t raw_value);
   void update_swing_horizontal(const StringRef &swing);

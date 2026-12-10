@@ -69,7 +69,10 @@ PANASONIC_COMMON_SCHEMA = {
 }
 
 PANASONIC_CNT_SCHEMA = {
-    cv.Optional(CONF_STATE_REFRESH_INTERVAL, default="30min"): cv.positive_time_period_milliseconds,
+    cv.Optional(CONF_STATE_REFRESH_INTERVAL, default="30min"): cv.All(
+        cv.positive_time_period_milliseconds,
+        cv.Range(max=cv.TimePeriod(milliseconds=0xFFFFFFFE)),  # 0xFFFFFFFF is reserved by the scheduler.
+    ),
     cv.Optional(CONF_ECO_SWITCH): SWITCH_SCHEMA,
     cv.Optional(CONF_ECONAVI_SWITCH): SWITCH_SCHEMA,
     cv.Optional(CONF_MILD_DRY_SWITCH): SWITCH_SCHEMA,

@@ -74,7 +74,7 @@ In order to find out which features are supported by your AC, check the remote t
 
 With `type: cnt` (CZ-TACG1), the component publishes the first valid climate state and subsequent changes. If no state has been published for `state_refresh_interval`, the next valid reply from the AC triggers a refresh.
 
-The default is `30min`. To use a different interval, add the option to your existing `panasonic_ac` entry under `climate:`:
+The default is `30min`. To set the interval explicitly, add the option to your existing `panasonic_ac` entry under `climate:`:
 
 ```yaml
 climate:
@@ -84,7 +84,7 @@ climate:
     state_refresh_interval: 30min
 ```
 
-Set `state_refresh_interval: 0s` to disable periodic refreshes. This setting controls only the climate entity's publications. The component still polls the AC every five seconds and processes sensor readings from each valid reply.
+Set `state_refresh_interval: 0s` to disable periodic refreshes. The longest supported interval is `4294967294ms` (about 49.7 days). Repeated identical readings from `current_temperature_sensor` also leave the refresh timer running. This setting controls only the climate entity's publications. The component still polls the AC every five seconds and processes sensor readings from each valid reply.
 
 ## Setting temperature offsets
 

@@ -1,8 +1,6 @@
 #include "esppac_cnt.h"
 #include "esppac_commands_cnt.h"
 
-#include <cmath>
-
 #include "esphome/core/log.h"
 
 namespace esphome {
@@ -175,7 +173,12 @@ uint16_t determine_power_consumption(uint8_t byte_28, uint8_t byte_29, uint8_t o
 
 void PanasonicACCNT::setup() {
   PanasonicAC::setup();
-  this->add_on_state_callback([this](climate::Climate &) { this->last_state_publish_ = millis(); });
+  if (this->state_refresh_interval_ != 0) {
+    this->add_on_state_callback([this](climate::Climate &) {
+      this->refresh_due_ = false;
+      this->set_timeout("state_refresh", this->state_refresh_interval_, [this]() { this->refresh_due_ = true; });
+    });
+  }
 
   ESP_LOGD(TAG, "Using CZ-TACG1 protocol via CN-CNT");
 }
@@ -496,15 +499,9 @@ void PanasonicACCNT::handle_packet() {
 
     this->set_data(true);
 
-    const auto temperature_changed = [](float previous, float current) {
-      return previous != current && !(std::isnan(previous) && std::isnan(current));
-    };
-    const bool refresh_due = this->state_refresh_interval_ != 0 &&
-                             millis() - this->last_state_publish_ >= this->state_refresh_interval_;
-    if (this->state_ != ACState::Ready || refresh_due || previous_mode != this->mode ||
-        previous_action != this->action ||
-        previous_swing_mode != this->swing_mode || !(previous_fan_mode == this->get_custom_fan_mode()) ||
-        !(previous_preset == this->get_custom_preset()) ||
+    if (this->state_ != ACState::Ready || this->refresh_due_ || previous_mode != this->mode ||
+        previous_action != this->action || previous_swing_mode != this->swing_mode ||
+        previous_fan_mode != this->get_custom_fan_mode() || previous_preset != this->get_custom_preset() ||
         temperature_changed(previous_current_temperature, this->current_temperature) ||
         temperature_changed(previous_target_temperature, this->target_temperature)) {
       this->publish_state();
