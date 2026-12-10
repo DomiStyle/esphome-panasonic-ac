@@ -175,6 +175,7 @@ uint16_t determine_power_consumption(uint8_t byte_28, uint8_t byte_29, uint8_t o
 
 void PanasonicACCNT::setup() {
   PanasonicAC::setup();
+  this->add_on_state_callback([this](climate::Climate &) { this->last_state_publish_ = millis(); });
 
   ESP_LOGD(TAG, "Using CZ-TACG1 protocol via CN-CNT");
 }
@@ -498,7 +499,10 @@ void PanasonicACCNT::handle_packet() {
     const auto temperature_changed = [](float previous, float current) {
       return previous != current && !(std::isnan(previous) && std::isnan(current));
     };
-    if (this->state_ != ACState::Ready || previous_mode != this->mode || previous_action != this->action ||
+    const bool refresh_due = this->state_refresh_interval_ != 0 &&
+                             millis() - this->last_state_publish_ >= this->state_refresh_interval_;
+    if (this->state_ != ACState::Ready || refresh_due || previous_mode != this->mode ||
+        previous_action != this->action ||
         previous_swing_mode != this->swing_mode || !(previous_fan_mode == this->get_custom_fan_mode()) ||
         !(previous_preset == this->get_custom_preset()) ||
         temperature_changed(previous_current_temperature, this->current_temperature) ||

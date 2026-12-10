@@ -43,6 +43,7 @@ CONF_CURRENT_POWER_CONSUMPTION = "current_power_consumption"
 CONF_DEFROST_SENSOR = "defrost_sensor"
 CONF_WLAN = "wlan"
 CONF_CNT = "cnt"
+CONF_STATE_REFRESH_INTERVAL = "state_refresh_interval"
 
 HORIZONTAL_SWING_OPTIONS = ["auto", "left", "left_center", "center", "right_center", "right"]
 
@@ -68,6 +69,7 @@ PANASONIC_COMMON_SCHEMA = {
 }
 
 PANASONIC_CNT_SCHEMA = {
+    cv.Optional(CONF_STATE_REFRESH_INTERVAL, default="30min"): cv.positive_time_period_milliseconds,
     cv.Optional(CONF_ECO_SWITCH): SWITCH_SCHEMA,
     cv.Optional(CONF_ECONAVI_SWITCH): SWITCH_SCHEMA,
     cv.Optional(CONF_MILD_DRY_SWITCH): SWITCH_SCHEMA,
@@ -92,6 +94,9 @@ async def to_code(config):
     var = await climate.new_climate(config)
     await cg.register_component(var, config)
     await uart.register_uart_device(var, config)
+
+    if CONF_STATE_REFRESH_INTERVAL in config:
+        cg.add(var.set_state_refresh_interval(config[CONF_STATE_REFRESH_INTERVAL]))
 
     if CONF_HORIZONTAL_SWING_SELECT in config:
         conf = config[CONF_HORIZONTAL_SWING_SELECT]

@@ -28,10 +28,15 @@ class PanasonicACCNT : public PanasonicAC {
   void on_econavi_change(bool eco) override;
   void on_mild_dry_change(bool mild_dry) override;
 
+  void set_state_refresh_interval(uint32_t interval) { this->state_refresh_interval_ = interval; }
+
   void setup() override;
   void loop() override;
 
  protected:
+  uint32_t state_refresh_interval_{1800000};
+  uint32_t last_state_publish_{0};
+
   ACState state_ = ACState::Initializing;  // Stores the internal state of the AC, used during initialization
 
   // uint8_t data[10];
