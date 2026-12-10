@@ -70,6 +70,22 @@ In order to find out which features are supported by your AC, check the remote t
 **Enabling unsupported features can lead to undefined behavior and may damage your AC. Make sure to check your remote or manual first.**
 **current_power_consumption is just as ESTIMATED value by the AC**
 
+## Configuring climate state updates
+
+With `type: cnt` (CZ-TACG1), the component publishes the first valid climate state and subsequent changes. If no state has been published for `state_refresh_interval`, the next valid reply from the AC triggers a refresh.
+
+The default is `30min`. To use a different interval, add the option to your existing `panasonic_ac` entry under `climate:`:
+
+```yaml
+climate:
+  - platform: panasonic_ac
+    type: cnt
+    name: Panasonic AC
+    state_refresh_interval: 30min
+```
+
+Set `state_refresh_interval: 0s` to disable periodic refreshes. This setting controls only the climate entity's publications. The component still polls the AC every five seconds and processes sensor readings from each valid reply.
+
 ## Setting temperature offsets
 
 As the internal sensors reading might not reflect the actual temperature in the room or outside, you can optionally define a fixed offset for both sensors.
