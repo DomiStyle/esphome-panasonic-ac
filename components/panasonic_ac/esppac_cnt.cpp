@@ -1,6 +1,8 @@
 #include "esppac_cnt.h"
 #include "esppac_commands_cnt.h"
 
+#include <cmath>
+
 #include "esphome/core/log.h"
 
 namespace esphome {
@@ -483,8 +485,26 @@ void PanasonicACCNT::handle_packet() {
   if (this->rx_buffer_[0] == POLL_HEADER) {
     this->data = std::vector<uint8_t>(this->rx_buffer_.begin() + 2, this->rx_buffer_.begin() + 12);
 
+    const auto previous_mode = this->mode;
+    const auto previous_action = this->action;
+    const auto previous_swing_mode = this->swing_mode;
+    const auto previous_fan_mode = this->get_custom_fan_mode();
+    const auto previous_preset = this->get_custom_preset();
+    const float previous_current_temperature = this->current_temperature;
+    const float previous_target_temperature = this->target_temperature;
+
     this->set_data(true);
-    this->publish_state();
+
+    const auto temperature_changed = [](float previous, float current) {
+      return previous != current && !(std::isnan(previous) && std::isnan(current));
+    };
+    if (this->state_ != ACState::Ready || previous_mode != this->mode || previous_action != this->action ||
+        previous_swing_mode != this->swing_mode || !(previous_fan_mode == this->get_custom_fan_mode()) ||
+        !(previous_preset == this->get_custom_preset()) ||
+        temperature_changed(previous_current_temperature, this->current_temperature) ||
+        temperature_changed(previous_target_temperature, this->target_temperature)) {
+      this->publish_state();
+    }
 
     if (this->state_ != ACState::Ready)
       this->state_ = ACState::Ready;  // Mark as ready after first poll
