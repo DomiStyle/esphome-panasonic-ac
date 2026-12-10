@@ -1,5 +1,7 @@
 #include "esppac.h"
 
+#include <cmath>
+
 #include "esphome/core/log.h"
 
 namespace esphome {
@@ -210,14 +212,20 @@ void PanasonicAC::set_current_temperature_offset(int8_t current_temperature_offs
   }
 }
 
-void PanasonicAC::set_current_temperature_sensor(sensor::Sensor *current_temperature_sensor)
-{
+bool PanasonicAC::temperature_changed(float previous, float current) {
+  return previous != current && !(std::isnan(previous) && std::isnan(current));
+}
+
+void PanasonicAC::set_current_temperature_sensor(sensor::Sensor *current_temperature_sensor) {
   this->current_temperature_sensor_ = current_temperature_sensor;
-  this->current_temperature_sensor_->add_on_state_callback([this](float state)
-                                                           {
-                                                             this->current_temperature = state + this->current_temperature_offset_;
-                                                             this->publish_state();
-                                                           });
+  this->current_temperature_sensor_->add_on_state_callback([this](float state) {
+    const float temperature = state + this->current_temperature_offset_;
+    if (temperature_changed(this->current_temperature, temperature)) {
+      this->current_temperature = temperature;
+      this->action = this->determine_action();
+      this->publish_state();
+    }
+  });
 }
 
 void PanasonicAC::set_vertical_swing_select(select::Select *vertical_swing_select) {

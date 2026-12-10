@@ -33,6 +33,7 @@ climate:
   - platform: panasonic_ac
     # For CZ-TACG1
     # type: cnt
+    # state_refresh_interval: 30min  # CNT only. Set to 0s to disable periodic state updates.
 
     # For DNSK-P11
     # type: wlan
