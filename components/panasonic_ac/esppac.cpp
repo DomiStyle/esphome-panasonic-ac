@@ -1,5 +1,6 @@
 #include "esppac.h"
 
+#include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 
 namespace esphome {
@@ -287,11 +288,11 @@ void PanasonicAC::set_defrost_sensor(binary_sensor::BinarySensor *defrost_sensor
  */
 
 void PanasonicAC::log_packet(std::vector<uint8_t> data, bool outgoing) {
-  if (outgoing) {
-    ESP_LOGV(TAG, "TX: %s", format_hex_pretty(data).c_str());
-  } else {
-    ESP_LOGV(TAG, "RX: %s", format_hex_pretty(data).c_str());
-  }
+#if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_VERBOSE
+  char hex[format_hex_pretty_size(BUFFER_SIZE)];
+  format_hex_pretty_to(hex, data, '.');
+  ESP_LOGV(TAG, "%s: %s (%u)", outgoing ? "TX" : "RX", hex, (unsigned) data.size());
+#endif
 }
 
 }  // namespace panasonic_ac
